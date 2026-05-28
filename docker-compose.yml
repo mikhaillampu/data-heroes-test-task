@@ -1,0 +1,37 @@
+services:
+  data-heroes-nest:
+    container_name: data-heroes
+    build:
+      dockerfile: ./Dockerfile
+    ports:
+      - 3000:3000
+    restart: unless-stopped
+    networks:
+      - ssl-network
+    depends_on:
+      - data-heroes-postgres
+    command: sh -c "npm run migration:run && node dist/main.js"
+
+  data-heroes-postgres:
+    container_name: ${POSTGRES_HOST}
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - ${POSTGRES_PORT}:5432
+    command: postgres -p 5432
+    networks:
+      - ssl-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  ssl-network:
+    driver: bridge
